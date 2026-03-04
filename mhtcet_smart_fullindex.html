@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MHT CET Smart AI Full</title>
+
+<style>
+body{margin:0;font-family:Segoe UI;background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);color:white;text-align:center;}
+.container{width:95%;max-width:1000px;margin:20px auto;background:rgba(255,255,255,0.1);padding:25px;border-radius:20px;box-shadow:0 0 30px rgba(0,0,0,0.5);backdrop-filter:blur(10px);}
+input{padding:10px;width:80%;border-radius:10px;border:none;margin:10px;}
+button{padding:10px 15px;margin:5px;border:none;border-radius:10px;background:#ff9800;color:white;cursor:pointer;font-weight:bold;}
+button:hover{background:#ff5722;}
+.result{background:rgba(0,0,0,0.3);padding:15px;border-radius:15px;margin-top:15px;text-align:left;}
+a{color:#ffeb3b;font-weight:bold;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>🚀 MHT-CET FULL SMART AI SYSTEM</h2>
+
+<!-- TIME TABLE -->
+<h3>📅 Daily Study Time Table</h3>
+<input type="number" id="hoursInput" placeholder="Enter Total Study Hours Per Day"><br>
+<button onclick="generateTimeTable()">Generate Time Table</button>
+<div id="timeTableBox" class="result"></div>
+<hr>
+
+<!-- DOUBT SOLVER -->
+<h3>❓ Doubt Solver</h3>
+<input type="text" id="doubtInput" placeholder="Enter Topic (Matrix / Thermodynamics)"><br>
+<button onclick="solveDoubt()">Explain Topic</button>
+<button onclick="openLecture()">Watch Lecture</button>
+<div id="doubtBox" class="result"></div>
+<hr>
+
+<!-- MCQ SECTION -->
+<h3>📝 Topic Based MCQ Test</h3>
+<button onclick="startTest()">Start MCQ Test</button>
+<div id="mcqBox" class="result"></div>
+</div>
+
+<script>
+// Time Table
+function generateTimeTable(){
+  let hours=parseFloat(document.getElementById("hoursInput").value);
+  if(!hours || hours<=0){alert("Enter valid hours"); return;}
+  let perSubject=(hours/3).toFixed(1);
+  let html="📚 <b>Your Daily Study Plan</b><br><br>"+
+           "Physics: "+perSubject+" hrs<br>"+
+           "Chemistry: "+perSubject+" hrs<br>"+
+           "Mathematics: "+perSubject+" hrs<br><br>"+
+           "💡 Tip: Study difficult subject first in morning.";
+  document.getElementById("timeTableBox").innerHTML=html;
+}
+
+// Doubt Solver + Lecture
+function solveDoubt(){
+  let topic=document.getElementById("doubtInput").value.trim();
+  if(topic===""){alert("Enter topic");return;}
+  document.getElementById("doubtBox").innerHTML=
+  "<b>📚 How to Study "+topic+"</b><br><br>"+
+  "1️⃣ Understand full theory<br>"+
+  "2️⃣ Write all formulas<br>"+
+  "3️⃣ Solve 20 practice problems<br>"+
+  "4️⃣ Solve PYQs of MHT-CET<br>"+
+  "5️⃣ Revise next day<br><br>"+
+  "<a href='https://www.youtube.com/results?search_query="+encodeURIComponent(topic+" MHT CET lecture")+"' target='_blank'>🎥 Watch Lecture on YouTube</a>";
+}
+function openLecture(){
+  let topic=document.getElementById("doubtInput").value.trim();
+  if(topic===""){alert("Enter topic");return;}
+  let url="https://www.youtube.com/results?search_query="+encodeURIComponent(topic+" MHT CET lecture");
+  window.open(url,"_blank");
+}
+
+// MCQ System
+let score=0,total=10,timeLeft=1200,timerInterval,negative=0;
+
+function startTest(){
+  score=0; negative=0; timeLeft=1200;
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    let min=Math.floor(timeLeft/60);
+    let sec=timeLeft%60;
+    document.getElementById("timerBox")? document.getElementById("timerBox").innerHTML="⏳ Time Left: "+min+"m "+sec+"s":null;
+    if(timeLeft<=0){clearInterval(timerInterval); showResult();}
+  },1000);
+
+  let topic=document.getElementById("doubtInput").value.trim().toLowerCase();
+  if(topic==="matrix"){showMatrix();}
+  else if(topic==="thermodynamics"){showThermo();}
+  else{document.getElementById("mcqBox").innerHTML="MCQ available only for Matrix & Thermodynamics";}
+}
+
+// Generate Questions
+function generateQuestions(qArray){
+  let html="";
+  qArray.forEach((q,i)=>{
+    html+=`Q${i+1}. ${q[0]}<br>
+      <button onclick="checkAnswer('${q[5]}','A')">A) ${q[1]}</button>
+      <button onclick="checkAnswer('${q[5]}','B')">B) ${q[2]}</button>
+      <button onclick="checkAnswer('${q[5]}','C')">C) ${q[3]}</button>
+      <button onclick="checkAnswer('${q[5]}','D')">D) ${q[4]}</button><br>
+      <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q[0]+" MHT CET lecture")}" target="_blank">🎥 Watch Lecture for this Question</a><br><br>`;
+  });
+  html+=`<button onclick="showResult()">Submit Test</button><br><br><div id="resultBox"></div>`;
+  return html;
+}
+
+// Matrix MCQ
+function showMatrix(){
+  let html="<div id='timerBox'></div><br><b>📘 Matrix – CET Exam Mode</b><br><br>";
+  let questions=[
+    ["If A is 3×3 and |A|=5, |2A|=?","40","10","20","80","A"],
+    ["If |A|=-3 then |A⁻¹|=?","-1/3","3","1/3","-3","A"],
+    ["Unique solution when?","Det ≠ 0","Det=0","Rank=0","None","A"],
+    ["Orthogonal matrix inverse?","Aᵀ","A²","I","A","A"],
+    ["If A²=I then A?","Involutory","Singular","Zero","Unit","A"],
+    ["If det=0 matrix is?","Singular","Identity","Null","Orthogonal","A"],
+    ["Rank of I₄?","4","1","0","2","A"],
+    ["Skew symmetric diagonal?","0","1","-1","Random","A"],
+    ["Trace means?","Sum of diagonal","Sum all","Product","None","A"],
+    ["AB defined when?","Columns A = Rows B","Rows A = Col B","Equal rank","Square","A"]
+  ];
+  html+=generateQuestions(questions);
+  document.getElementById("mcqBox").innerHTML=html;
+}
+
+// Thermodynamics MCQ
+function showThermo(){
+  let html="<div id='timerBox'></div><br><b>🔥 Thermodynamics – CET Exam Mode</b><br><br>";
+  let questions=[
+    ["First law represents?","Energy conservation","Mass","Momentum","Entropy","A"],
+    ["Isothermal ΔU=?","0","Max","Min","Infinite","A"],
+    ["Carnot efficiency depends on?","Temperature","Pressure","Volume","Heat","A"],
+    ["Adiabatic heat=?","0","Max","Min","Constant","A"],
+    ["Entropy unit?","J/K","J","W","Pa","A"],
+    ["Work in cyclic=?","Area under PV","0","Heat","Energy","A"],
+    ["Zeroth law defines?","Temperature","Pressure","Energy","Heat","A"],
+    ["Entropy at 0K?","Zero","Max","Infinite","1","A"],
+    ["Internal energy depends on?","Temperature","Pressure","Volume","Mass","A"],
+    ["Heat=Work process?","Isothermal","Adiabatic","Isochoric","Isobaric","A"]
+  ];
+  html+=generateQuestions(questions);
+  document.getElementById("mcqBox").innerHTML=html;
+}
+
+// Check & Result
+function checkAnswer(correct,selected){
+  if(correct===selected){score++;}
+  else{negative+=0.25;}
+}
+
+function showResult(){
+  clearInterval(timerInterval);
+  let finalScore=score-negative; if(finalScore<0) finalScore=0;
+  let percent=(finalScore/total)*100;
+  let performance="";
+  if(percent>=80){performance="🔥 Strong";}
+  else if(percent>=50){performance="⚡ Average";}
+  else{performance="❌ Weak - Revise";}
+  document.getElementById("resultBox").innerHTML=
+    "Correct: "+score+"<br>"+
+    "Negative Marks: "+negative+"<br>"+
+    "Final Score: "+finalScore+" / "+total+"<br>"+
+    "Percentage: "+percent.toFixed(2)+"%<br><br>"+
+    performance;
+}
+</script>
+</body>
+</html>
